@@ -1,10 +1,10 @@
-# DES Encryption/Decryption Peer-to-Peer Communication
+# DES Encryption/Decryption Peer-to-Peer Communication (Pure Python)
 
 This project implements a peer-to-peer communication system with DES encryption in Python. Devices can send and receive encrypted messages to each other over the network.
 
 ## Features
 
-- **DES Encryption/Decryption**: Uses DES algorithm for secure message encryption
+- **DES Encryption/Decryption**: Uses DES algorithm implemented in pure Python (no external crypto library)
 - **Peer-to-Peer**: Each device acts as both client and server
 - **Network Communication**: Uses TCP sockets for reliable message delivery
 - **Easy to Use**: Simple command-line interface
@@ -15,19 +15,12 @@ This project implements a peer-to-peer communication system with DES encryption 
 - `des_peer.py` - Main module with DESPeer class (fully configurable)
 - `device_a.py` - Pre-configured as Device A (port 5001)
 - `device_b.py` - Pre-configured as Device B (port 5002)
-- `requirements.txt` - Required Python packages
+- `requirements.txt` - (Empty) No external packages required
+- `simple_des.py` - Pure Python DES (ECB + PKCS#5/7) used by the peers
 
 ## Installation
 
-1. Install required packages:
-```bash
-pip install -r requirements.txt
-```
-
-Or install manually:
-```bash
-pip install pycryptodome
-```
+No external packages are required. The DES implementation is included in `simple_des.py`.
 
 ## Usage
 
@@ -58,7 +51,7 @@ You'll be prompted to configure:
 
 ## How It Works
 
-1. **Encryption**: Messages are encrypted using DES algorithm with ECB mode
+1. **Encryption**: Messages are encrypted using DES algorithm with ECB mode (implemented in pure Python)
 2. **Encoding**: Encrypted bytes are base64-encoded for safe transmission
 3. **Network**: Messages are sent via TCP sockets
 4. **Reception**: Receiving device decrypts and displays the message
@@ -131,7 +124,7 @@ You can test the system on a single computer using two terminals:
 
 ## Security Note
 
-DES is an older encryption algorithm and is no longer considered secure for sensitive data. This implementation is for educational purposes. For production use, consider using AES (Advanced Encryption Standard) instead.
+DES is an older encryption algorithm and is no longer considered secure for sensitive data. This implementation is for educational purposes. For production use, consider using AES (Advanced Encryption Standard) instead. If you require a vetted implementation, use a reputable cryptography library (e.g., PyCA Cryptography) and modern ciphers/modes.
 
 ## Troubleshooting
 

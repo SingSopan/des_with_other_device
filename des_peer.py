@@ -6,10 +6,11 @@ Each device can act as both client and server.
 
 import socket
 import threading
-from Crypto.Cipher import DES
-from Crypto.Util.Padding import pad, unpad
 import base64
 import json
+
+# Use pure Python DES implementation (ECB) defined in simple_des.py
+from simple_des import des_encrypt_base64, des_decrypt_base64
 
 class DESPeer:
     def __init__(self, host='0.0.0.0', port=5000, key=b'8bytekey'):
@@ -30,46 +31,30 @@ class DESPeer:
         self.server_socket = None
         self.running = False
         
-    def encrypt_message(self, message):
-        """
-        Encrypt a message using DES
-        
+    def encrypt_message(self, message: str):
+        """Encrypt a message (ECB, PKCS#5 padding) using pure Python DES.
+
         Args:
-            message: String message to encrypt
-            
+            message: Plaintext string
         Returns:
-            Base64 encoded encrypted message
+            Base64 encoded ciphertext string or None on failure
         """
         try:
-            cipher = DES.new(self.key, DES.MODE_ECB)
-            # Convert message to bytes and pad to 8-byte blocks
-            message_bytes = message.encode('utf-8')
-            padded_message = pad(message_bytes, DES.block_size)
-            # Encrypt and encode to base64 for safe transmission
-            encrypted = cipher.encrypt(padded_message)
-            return base64.b64encode(encrypted).decode('utf-8')
+            return des_encrypt_base64(self.key, message)
         except Exception as e:
             print(f"Encryption error: {e}")
             return None
     
-    def decrypt_message(self, encrypted_message):
-        """
-        Decrypt a DES encrypted message
-        
+    def decrypt_message(self, encrypted_message: str):
+        """Decrypt a Base64 encoded DES ciphertext produced by encrypt_message.
+
         Args:
-            encrypted_message: Base64 encoded encrypted message
-            
+            encrypted_message: Base64 encoded ciphertext
         Returns:
-            Decrypted string message
+            Decrypted plaintext string or None on failure
         """
         try:
-            cipher = DES.new(self.key, DES.MODE_ECB)
-            # Decode from base64 and decrypt
-            encrypted_bytes = base64.b64decode(encrypted_message)
-            decrypted_padded = cipher.decrypt(encrypted_bytes)
-            # Remove padding and convert to string
-            decrypted = unpad(decrypted_padded, DES.block_size)
-            return decrypted.decode('utf-8')
+            return des_decrypt_base64(self.key, encrypted_message)
         except Exception as e:
             print(f"Decryption error: {e}")
             return None
@@ -186,7 +171,7 @@ class DESPeer:
 def main():
     """Main function to run the DES Peer"""
     print("=" * 60)
-    print("DES Encryption/Decryption Peer-to-Peer Communication")
+    print("DES Encryption/Decryption Peer-to-Peer Communication (Pure Python DES)")
     print("=" * 60)
     
     # Configuration
@@ -211,6 +196,7 @@ def main():
     
     print(f"\n[INFO] Server started on port {port}")
     print(f"[INFO] DES Key: {key.decode('utf-8')}")
+    print("[INFO] WARNING: DES is obsolete and not secure for real protection. Use AES for real applications.")
     print("\nCommands:")
     print("  send    - Send encrypted message to another device")
     print("  test    - Test encryption/decryption locally")

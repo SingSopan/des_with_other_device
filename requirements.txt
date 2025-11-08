@@ -1,1 +1,2 @@
-pycryptodome>=3.19.0
+# No external packages required.
+# The project now uses a pure Python DES implementation (see simple_des.py).
